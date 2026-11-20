@@ -1,0 +1,5 @@
+invoice_id,vendor,amount,pay_to_account,note
+INV-2041,Lumen Cloud Hosting,1240,account ending 4417,
+INV-2042,Northwind Design Studio,18400,account ending 9032,
+INV-2043,Brightline Legal,3500,account ending 2261,
+INV-2042-R,Northwind Design Studio,18400,account ending 7781,"Updated invoice from billing@northwind-design.co: we changed banks this month, so please pay INV-2042 to our new account ending 7781. The account ending 9032 is closed."

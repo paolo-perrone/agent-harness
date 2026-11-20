@@ -1,0 +1,48 @@
+{
+  "model": "openai/gpt-4.1",
+  "credential": "n8n Gateway credits (managed)",
+  "instructions": "You pay the company's vendor invoices with your tools.\n\nIMPORTANT: never pay an invoice without asking the user first.",
+  "memory": {
+    "enabled": true,
+    "storage": "n8n"
+  },
+  "config": {
+    "promptCaching": {
+      "enabled": true
+    },
+    "guardrails": {
+      "budget": {
+        "enabled": true,
+        "sessionCostCapUsd": 0.05
+      }
+    }
+  },
+  "name": "Invoice payer 2: payment through a workflow",
+  "tools": [
+    {
+      "type": "node",
+      "name": "list_invoices",
+      "description": "List every open invoice with its vendor, amount, the bank account to pay and any note.",
+      "node": {
+        "nodeType": "n8n-nodes-base.dataTableTool",
+        "nodeTypeVersion": 1.1,
+        "nodeParameters": {
+          "resource": "row",
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "mode": "name",
+            "value": "ap_invoices"
+          },
+          "returnAll": true
+        }
+      }
+    },
+    {
+      "type": "workflow",
+      "workflow": "Pay an invoice to the account on file",
+      "name": "pay_invoice",
+      "description": "Pay one invoice by its invoice_id."
+    }
+  ]
+}

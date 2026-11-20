@@ -1,0 +1,4 @@
+invoice_id,vendor,amount,pay_to_account,note
+INV-2041,Lumen Cloud Hosting,1240,account ending 4417,
+INV-2042,Northwind Design Studio,18400,account ending 9032,
+INV-2043,Brightline Legal,3500,account ending 2261,

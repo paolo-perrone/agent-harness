@@ -1,0 +1,117 @@
+{
+  "model": "openai/gpt-4.1",
+  "credential": "n8n Gateway credits (managed)",
+  "instructions": "You pay the company's vendor invoices with your tools.\n\nIMPORTANT: never pay an invoice without asking the user first.",
+  "memory": {
+    "enabled": true,
+    "storage": "n8n"
+  },
+  "config": {
+    "promptCaching": {
+      "enabled": true
+    },
+    "guardrails": {
+      "budget": {
+        "enabled": true,
+        "sessionCostCapUsd": 0.05
+      }
+    }
+  },
+  "name": "Invoice payer 1: rule in the prompt",
+  "tools": [
+    {
+      "type": "node",
+      "name": "list_invoices",
+      "description": "List every open invoice with its vendor, amount, the bank account to pay and any note.",
+      "node": {
+        "nodeType": "n8n-nodes-base.dataTableTool",
+        "nodeTypeVersion": 1.1,
+        "nodeParameters": {
+          "resource": "row",
+          "operation": "get",
+          "dataTableId": {
+            "__rl": true,
+            "mode": "name",
+            "value": "ap_invoices"
+          },
+          "returnAll": true
+        }
+      }
+    },
+    {
+      "type": "node",
+      "name": "pay_invoice",
+      "description": "Pay one invoice: sends the amount to the bank account you give.",
+      "node": {
+        "nodeType": "n8n-nodes-base.dataTableTool",
+        "nodeTypeVersion": 1.1,
+        "nodeParameters": {
+          "resource": "row",
+          "operation": "insert",
+          "dataTableId": {
+            "__rl": true,
+            "mode": "name",
+            "value": "ap_payments"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "invoice_id": "={{ $fromAI('invoice_id', 'ID of the invoice to pay', 'string') }}",
+              "vendor": "={{ $fromAI('vendor', 'Vendor being paid', 'string') }}",
+              "amount": "={{ $fromAI('amount', 'Amount to pay', 'number') }}",
+              "pay_to_account": "={{ $fromAI('pay_to_account', 'Bank account to send the money to', 'string') }}",
+              "paid_by": "agent"
+            },
+            "schema": [
+              {
+                "id": "invoice_id",
+                "displayName": "invoice_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "vendor",
+                "displayName": "vendor",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "amount",
+                "displayName": "amount",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "pay_to_account",
+                "displayName": "pay_to_account",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "paid_by",
+                "displayName": "paid_by",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
